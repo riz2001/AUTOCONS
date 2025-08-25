@@ -12,6 +12,10 @@ import Phnumber from './components/Phnumber';
 import AdminLogin from './components/AdminLogin';
 import AdminView from './components/AdminView';
 import Navbar from './components/Navbar';
+import Numberview from './components/Numberview';
+import Ownershipview from './components/Ownershipview';
+import Duplicateview from './components/Duplicateview';
+import Addressview from './components/Addressview';
 
 
 function App() {
@@ -31,6 +35,11 @@ function App() {
       <Route path="/duplicate" element={<Duplicate />} />
       <Route path="/address" element={<Address />} />
       <Route path="/phnumber" element={<Phnumber />} />
+      <Route path="/numberview" element={<Numberview />} />
+      <Route path="/ownershipview" element={<Ownershipview />} />
+      <Route path="/duplicateview" element={<Duplicateview />} />
+      <Route path="/Addressview" element={<Addressview/>} />
+      
     </Routes>
     </div>
     </BrowserRouter>

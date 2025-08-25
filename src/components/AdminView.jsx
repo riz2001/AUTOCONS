@@ -1,68 +1,85 @@
-import axios from 'axios';
 import React, { useEffect, useState } from 'react';
-import './adminview.css';
+import axios from 'axios';
 
-const AdminView = () => {
-    const [uploadedFiles, setUploadedFiles] = useState([]);
+const Adminview = () => {
+    const [uploads, setUploads] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    useEffect(() => {
-        const fetchUploadedFiles = async () => {
-            try {
-                const response = await axios.get('http://localhost:3030/files');
-                setUploadedFiles(response.data);
-                setLoading(false);
-            } catch (err) {
-                setError('Failed to load uploaded files');
-                setLoading(false);
-            }
-        };
+    // Function to fetch all renewal uploads
+    const fetchAllRenewalUploads = async () => {
+        setError(null); // Reset error state before fetching
+        setLoading(true); // Set loading to true before fetching
+        try {
+            const response = await axios.get('http://localhost:3030/renewalupload/getAllUploads'); // Update this URL to your actual endpoint
+            setUploads(response.data);
+        } catch (error) {
+            setError('Error retrieving upload data.'); // Set error message on failure
+        } finally {
+            setLoading(false); // Set loading to false after fetching or error
+        }
+    };
 
-        fetchUploadedFiles();
+    useEffect(() => {
+        fetchAllRenewalUploads(); // Fetch uploads on component mount
     }, []);
 
-    if (loading) {
-        return <p>Loading files...</p>;
-    }
-
-    if (error) {
-        return <p>{error}</p>;
-    }
+    if (loading) return <p>Loading...</p>;
+    if (error) return (
+        <div>
+            <p>{error}</p>
+            <button onClick={fetchAllRenewalUploads} style={{ marginTop: '10px' }}>Retry</button>
+        </div>
+    );
 
     return (
-        <div className="admin-uploads-container">
-            <h2>Uploaded Files</h2>
-            {uploadedFiles.length === 0 ? (
-                <p>No files uploaded yet.</p>
+        <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+            <h2>All Renewal Upload Documents</h2>
+            {uploads.length === 0 ? (
+                <p>No upload data available.</p>
             ) : (
-                <table className="files-table">
+                <table style={{
+                    width: '100%',
+                    borderCollapse: 'collapse',
+                    marginTop: '20px',
+                    border: '1px solid #ddd'
+                }}>
                     <thead>
                         <tr>
-                            <th>File Name</th>
-                            <th>File Type</th>
-                            <th>File Size (KB)</th>
-                            <th>Uploaded On</th>
-                            <th>Download Link</th>
+                            <th style={tableHeaderStyle}>#</th>
+                           
+                            <th style={tableHeaderStyle}>Username</th> {/* New column for Username */}
+                            <th style={tableHeaderStyle}>Email</th> {/* New column for Email */}
+                            <th style={tableHeaderStyle}>Registration Certificate</th>
+                            <th style={tableHeaderStyle}>Vehicle Insurance</th>
+                            <th style={tableHeaderStyle}>Pollution Certificate</th>
+                            <th style={tableHeaderStyle}>Uploaded At</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {uploadedFiles.map((file, index) => (
-                            <tr key={index}>
-                                <td>{file.fileName}</td>
-                                <td>{file.fileType}</td>
-                                <td>{(file.fileSize / 1024).toFixed(2)}</td>
-                                <td>{new Date(file.uploadDate).toLocaleString()}</td>
-                                <td>
-    <a
-        href={`http://localhost:3030/uploads/${encodeURIComponent(file.fileName)}`}
-        download
-    >
-        Download
-    </a>
-</td>
-
-                                {/* Display local path with backslashes for reference */}
+                        {uploads.map((upload, index) => (
+                            <tr key={index} style={{ backgroundColor: index % 2 === 0 ? '#f9f9f9' : 'white' }}>
+                                <td style={tableCellStyle}>{index + 1}</td>
+                                <td style={tableCellStyle}>{upload.userId.name}</td> {/* Display Username */}
+                                <td style={tableCellStyle}>{upload.userId.email}</td> {/* Display Email */}
+                                <td style={tableCellStyle}>
+                                    <a href={`http://localhost:3030/${upload.registration}`} target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                                        View PDF
+                                    </a>
+                                </td>
+                                <td style={tableCellStyle}>
+                                    <a href={`http://localhost:3030/${upload.vehicleInsurance}`} target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                                        View PDF
+                                    </a>
+                                </td>
+                                <td style={tableCellStyle}>
+                                    <a href={`http://localhost:3030/${upload.pollutionCertificate}`} target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                                        View PDF
+                                    </a>
+                                </td>
+                                <td style={tableCellStyle}>
+                                    {new Date(upload.uploadDate).toLocaleString()} {/* Use 'uploadedAt' instead of 'uploadDate' */}
+                                </td>
                             </tr>
                         ))}
                     </tbody>
@@ -70,6 +87,25 @@ const AdminView = () => {
             )}
         </div>
     );
-}
+};
 
-export default AdminView;
+// Styles for table header and cells
+const tableHeaderStyle = {
+    border: '1px solid #ddd',
+    padding: '12px',
+    backgroundColor: '#f2f2f2',
+    fontWeight: 'bold',
+    textAlign: 'left'
+};
+
+const tableCellStyle = {
+    border: '1px solid #ddd',
+    padding: '12px'
+};
+
+const linkStyle = {
+    color: '#007bff',
+    textDecoration: 'none'
+};
+
+export default Adminview;

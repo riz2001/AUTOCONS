@@ -1,19 +1,24 @@
-import axios from 'axios'
-import React, { useState } from 'react'
-import './renewal.css'
+import axios from 'axios';
+import React, { useState, useEffect } from 'react';
+import './renewal.css';
 
 const Renewal = () => {
     const [selectedFiles, setSelectedFiles] = useState([null, null, null]);
     const [messages, setMessages] = useState([]);
-    const [isUploading, setIsUploading] = useState(false)
-
+    const [isUploading, setIsUploading] = useState(false);
+    const [userId, setUserId] = useState(null); // State to store user ID
 
     const fileUploadTexts = [
-        "Registration Certificate ",
-        "Vehicle Insurance ",
-        "Pollution Certificate "
+        "Registration Certificate",
+        "Vehicle Insurance",
+        "Pollution Certificate"
     ];
 
+    // Fetch user ID from session storage when the component mounts
+    useEffect(() => {
+        const storedUserId = sessionStorage.getItem('userid');
+        setUserId(storedUserId);
+    }, []);
 
     const handleFileChange = (e, index) => {
         const file = e.target.files[0];
@@ -59,6 +64,14 @@ const Renewal = () => {
             }
         });
 
+        // Add user ID to form data
+        if (userId) {
+            formData.append('userId', userId);
+        } else {
+            setMessages(['User ID not found.']);
+            return;
+        }
+
         try {
             setIsUploading(true);
             setMessages(['Uploading...']);
@@ -71,7 +84,7 @@ const Renewal = () => {
 
             if (response.status === 200) {
                 setMessages(['Files uploaded successfully.']);
-                alert("Files Uploaded Successfully")
+                alert("Files Uploaded Successfully");
                 setSelectedFiles([null, null, null]); // Reset the selected files
             } else {
                 setMessages(['File upload failed. Please try again.']);
@@ -99,45 +112,43 @@ const Renewal = () => {
                 </div>
             </center>
             <div className='container2'>
-            <div className="card">
-                <div className="card-body2"><br></br>
-                    <center>
-                        <h4 className="card-title"><u>Upload Documents For Registration Renewal</u></h4>
-                        <br />
-                        <form onSubmit={handleSubmit}>
-                            {selectedFiles.map((file, index) => (
-                                <div className="form-group mt-3" key={index}>
-                                    <br></br>
-                                    <label>{fileUploadTexts[index]}</label>
-                                    <br></br><br></br>
-                                    <input
-                                        type="file"
-                                        accept=".pdf"
-                                        onChange={(e) => handleFileChange(e, index)}
-                                        className="form-control-file"
-                                        disabled={isUploading}
-                                    />
-                                    {/* {messages[index] && <small className="text-danger">{messages[index]}</small>} */}
+                <div className="card">
+                    <div className="card-body2"><br></br>
+                        <center>
+                            <h4 className="card-title"><u>Upload Documents For Registration Renewal</u></h4>
+                            <br />
+                            <form onSubmit={handleSubmit}>
+                                {selectedFiles.map((file, index) => (
+                                    <div className="form-group mt-3" key={index}>
+                                        <br></br>
+                                        <label>{fileUploadTexts[index]}</label>
+                                        <br></br><br></br>
+                                        <input
+                                            type="file"
+                                            accept=".pdf"
+                                            onChange={(e) => handleFileChange(e, index)}
+                                            className="form-control-file"
+                                            disabled={isUploading}
+                                        />
+                                    </div>
+                                ))}<br></br>
+                                <button type="submit" className="btn btn-primary mt-3" disabled={isUploading || !allFilesSelected}>
+                                    {isUploading ? 'Uploading...' : 'Upload'}
+                                </button>
+                            </form>
+                            {messages.length > 0 && (
+                                <div className="mt-3">
+                                    {messages.map((msg, idx) => (
+                                        <p key={idx}>{msg}</p>
+                                    ))}
                                 </div>
-                            ))}<br></br>
-                            <button type="submit" className="btn btn-primary mt-3" disabled={isUploading || !allFilesSelected}>
-                                {isUploading ? 'Uploading...' : 'Upload'}
-                            </button>
-                        </form>
-                        {messages.length > 0 && (
-                            <div className="mt-3">
-                                {messages.map((msg, idx) => (
-                                    <p key={idx}>{msg}</p>
-                                ))}
-                            </div>
-                        )}
-                        {/* {messages.length > 3 && <p className="mt-3">{messages.join(', ')}</p>} */}
-                    </center>
-                </div><br></br>
-            </div>
+                            )}
+                        </center>
+                    </div><br></br>
+                </div>
             </div>
         </div>
     );
 }
 
-export default Renewal
+export default Renewal;
