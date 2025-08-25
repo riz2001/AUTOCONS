@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const uploadedFileSchema3 = new mongoose.Schema({
+    
     fileName: {
         type: String,
         required: true,
@@ -25,6 +26,8 @@ const uploadedFileSchema3 = new mongoose.Schema({
         type: String,
         required: true,
     }
+  
+  
 });
 
 const UploadedFile = mongoose.model('UploadedFile', uploadedFileSchema3);

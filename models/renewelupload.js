@@ -1,20 +1,15 @@
-// models/UploadedFile.js
 const mongoose = require('mongoose');
 
 const uploadedFileSchema = new mongoose.Schema({
-    fileName: {
+    registration: {
         type: String,
         required: true,
     },
-    fileType: {
+    vehicleInsurance: {
         type: String,
         required: true,
     },
-    fileSize: {
-        type: Number,
-        required: true,
-    },
-    filePath: {
+    pollutionCertificate: {
         type: String,
         required: true,
     },
@@ -22,9 +17,9 @@ const uploadedFileSchema = new mongoose.Schema({
         type: Date,
         default: Date.now,
     },
-    fileFieldName: {
-        type: String,
-        required: true,
+    userId: { // Reference to the user who uploaded the files
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'users',
     }
 });
 

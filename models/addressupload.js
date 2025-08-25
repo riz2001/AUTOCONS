@@ -1,32 +1,20 @@
+// models/AddressUpload.js
 const mongoose = require('mongoose');
 
-const uploadedFileSchema2 = new mongoose.Schema({
-    fileName: {
-        type: String,
-        required: true,
-    },
-    fileType: {
-        type: String,
-        required: true,
-    },
-    fileSize: {
-        type: Number,
-        required: true,
-    },
-    filePath: {
-        type: String,
-        required: true,
-    },
-    uploadDate: {
-        type: Date,
-        default: Date.now,
-    },
-    fileFieldName: {
-        type: String,
-        required: true,
-    }
+const AddressUploadSchema = new mongoose.Schema({
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'users',
+    required: true
+  },
+  registrationCertificate: String,
+  aadhaar: String,
+  form33: String,
+  vehicleInsurance: String,
+  uploadedAt: {
+    type: Date,
+    default: Date.now
+  }
 });
 
-const UploadedFile = mongoose.model('UploadedFile', uploadedFileSchema2);
-
-module.exports = UploadedFile;
+module.exports = mongoose.model('AddressUpload', AddressUploadSchema);
